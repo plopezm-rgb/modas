@@ -53,3 +53,61 @@ Route::get('/nivel1/prendas/{id}', function ($id) {
     $r = DB::select('SELECT * FROM prendas WHERE id = ?', [$id]);
     return response()->json($r[0] ?? ['error' => 'No encontrada'], $r ? 200 : 404);
 });
+
+// ---------- NIVEL 2: Query Builder ----------
+// De nuevo, las rutas fijas van ANTES que /{id}.
+
+Route::get('/nivel2/prendas', function () {
+    return response()->json(DB::table('prendas')->get());
+});
+
+Route::get('/nivel2/stats', function () {
+    return response()->json([
+        'count' => DB::table('prendas')->count(),
+        'avg'   => DB::table('prendas')->avg('precio'),
+        'max'   => DB::table('prendas')->max('precio'),
+        'min'   => DB::table('prendas')->min('precio'),
+    ]);
+});
+
+Route::get('/nivel2/prendas/insertar', function () {
+    DB::table('prendas')->insert([
+        'nombre'     => 'Camisa de lino',
+        'talla'      => 'L',
+        'color'      => 'Celeste',
+        'precio'     => 32.50,
+        'stock'      => 14,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    return response()->json(['mensaje' => 'Prenda insertada']);
+});
+
+Route::get('/nivel2/prendas/filtro/{valor}', function ($valor) {
+    return response()->json(
+        DB::table('prendas')->where('color', $valor)->get()
+    );
+});
+
+Route::get('/nivel2/prendas/buscar/{texto}', function ($texto) {
+    return response()->json(
+        DB::table('prendas')->where('nombre', 'LIKE', "%{$texto}%")->get()
+    );
+});
+
+Route::get('/nivel2/prendas/actualizar/{id}/{valor}', function ($id, $valor) {
+    $n = DB::table('prendas')
+        ->where('id', $id)
+        ->update(['stock' => $valor, 'updated_at' => now()]);
+    return response()->json(['filas_afectadas' => $n]);
+});
+
+Route::get('/nivel2/prendas/eliminar/{id}', function ($id) {
+    $n = DB::table('prendas')->where('id', $id)->delete();
+    return response()->json(['filas_eliminadas' => $n]);
+});
+
+Route::get('/nivel2/prendas/{id}', function ($id) {
+    $p = DB::table('prendas')->where('id', $id)->first();
+    return response()->json($p ?? ['error' => 'No encontrada'], $p ? 200 : 404);
+});
