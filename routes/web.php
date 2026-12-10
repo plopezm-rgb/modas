@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use App\Models\Prenda;
 
 Route::get('/', function () {
     return view('welcome');
@@ -110,4 +111,51 @@ Route::get('/nivel2/prendas/eliminar/{id}', function ($id) {
 Route::get('/nivel2/prendas/{id}', function ($id) {
     $p = DB::table('prendas')->where('id', $id)->first();
     return response()->json($p ?? ['error' => 'No encontrada'], $p ? 200 : 404);
+});
+
+// ---------- NIVEL 3: Eloquent ----------
+
+Route::get('/nivel3/prendas', function () {
+    return response()->json(Prenda::all());
+});
+
+Route::get('/nivel3/prendas/insertar', function () {
+    $p = Prenda::create([
+        'nombre' => 'Abrigo de lana',
+        'talla'  => 'M',
+        'color'  => 'Camel',
+        'precio' => 79.90,
+        'stock'  => 8,
+    ]);
+    return response()->json($p);
+});
+
+Route::get('/nivel3/prendas/filtro/{valor}', function ($valor) {
+    return response()->json(Prenda::where('color', $valor)->get());
+});
+
+Route::get('/nivel3/prendas/actualizar/{id}', function ($id) {
+    $p = Prenda::find($id);
+    if (!$p) {
+        return response()->json(['error' => 'No encontrada'], 404);
+    }
+    $p->stock = $p->stock + 5;
+    $p->save();
+    return response()->json($p);
+});
+
+Route::get('/nivel3/prendas/eliminar/{id}', function ($id) {
+    $p = Prenda::find($id);
+    if (!$p) {
+        return response()->json(['error' => 'No encontrada'], 404);
+    }
+    $p->delete();
+    return response()->json(['mensaje' => 'Prenda eliminada']);
+});
+
+Route::get('/nivel3/prendas/{id}', function ($id) {
+    // find devuelve null si no existe; findOrFail lanza un 404 automático
+    $conFind = Prenda::find($id);
+    $conFail = Prenda::findOrFail($id);
+    return response()->json(['find' => $conFind, 'findOrFail' => $conFail]);
 });
